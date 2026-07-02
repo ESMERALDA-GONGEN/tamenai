@@ -3,6 +3,7 @@ from typing import Any, Dict, List, Optional, Sequence
 
 from supabase import Client
 
+from fx_rates import jpy_rate_for_currency
 from schedule_engine import (
     default_generation_year_range,
     generate_bond_schedule,
@@ -11,6 +12,25 @@ from schedule_engine import (
 
 ASSET_TYPES_UI = ["株式", "債券"]
 USE_CATEGORIES = ["食事", "旅行", "体験", "その他", "再投資"]
+
+
+def _event_amount_local(row: Dict[str, Any]) -> float:
+    return float(row.get("planned_amount_local") or row.get("planned_amount") or 0)
+
+
+def _apply_latest_jpy_amounts(client: Client, rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    rate_cache: Dict[str, float] = {}
+    for row in rows:
+        currency = str(row.get("currency") or "JPY").upper()
+        if currency not in rate_cache:
+            rate_cache[currency] = jpy_rate_for_currency(client, currency)
+        rate = rate_cache[currency]
+        local_amount = _event_amount_local(row)
+        row["currency"] = currency
+        row["planned_amount_local"] = local_amount
+        row["fx_rate_jpy"] = rate
+        row["planned_amount"] = round(local_amount * rate, 2)
+    return rows
 
 
 def create_asset(client: Client, user_id: str, payload: Dict[str, Any]) -> Dict:
@@ -54,6 +74,29 @@ def list_assets(client: Client, user_id: str) -> List[Dict]:
     return response.data or []
 
 
+def list_next_income_events_for_asset(
+    client: Client,
+    user_id: str,
+    asset_id: str,
+    from_date: date,
+    limit: int,
+) -> List[Dict[str, Any]]:
+    """指定銘柄の、ある日以降で近い順の入金予定を最大 ``limit`` 件。"""
+    if limit <= 0:
+        return []
+    res = (
+        client.table("income_events")
+        .select("id,scheduled_date,planned_amount,planned_amount_local,currency,fx_rate_jpy")
+        .eq("user_id", user_id)
+        .eq("asset_id", asset_id)
+        .gte("scheduled_date", from_date.isoformat())
+        .order("scheduled_date")
+        .limit(limit)
+        .execute()
+    )
+    return _apply_latest_jpy_amounts(client, res.data or [])
+
+
 def delete_events_for_asset(client: Client, user_id: str, asset_id: str) -> None:
     client.table("income_events").delete().eq("user_id", user_id).eq(
         "asset_id", asset_id
@@ -65,6 +108,9 @@ def _insert_events(
     user_id: str,
     asset_id: str,
     schedule: List[tuple],
+    *,
+    currency: str,
+    fx_rate_jpy: float,
 ) -> None:
     if not schedule:
         return
@@ -73,7 +119,10 @@ def _insert_events(
             "user_id": user_id,
             "asset_id": asset_id,
             "scheduled_date": str(d),
-            "planned_amount": float(amt),
+            "planned_amount": round(float(amt) * float(fx_rate_jpy), 2),
+            "planned_amount_local": float(amt),
+            "currency": currency,
+            "fx_rate_jpy": float(fx_rate_jpy),
             "memo": "",
         }
         for d, amt in schedule
@@ -90,6 +139,8 @@ def regenerate_income_events(client: Client, user_id: str, asset_id: str) -> Opt
 
     today = date.today()
     y_from, y_to = default_generation_year_range(today)
+    currency = str(asset.get("currency") or "JPY").upper()
+    fx_rate = jpy_rate_for_currency(client, currency)
 
     if asset["asset_type"] == "株式":
         try:
@@ -113,7 +164,14 @@ def regenerate_income_events(client: Client, user_id: str, asset_id: str) -> Opt
             year_from=y_from,
             year_to=y_to,
         )
-        _insert_events(client, user_id, asset_id, sched)
+        _insert_events(
+            client,
+            user_id,
+            asset_id,
+            sched,
+            currency=currency,
+            fx_rate_jpy=fx_rate,
+        )
         return None
 
     if asset["asset_type"] == "債券":
@@ -146,7 +204,14 @@ def regenerate_income_events(client: Client, user_id: str, asset_id: str) -> Opt
             payment_month_2=int(m2),
             payment_day_2=int(d2),
         )
-        _insert_events(client, user_id, asset_id, sched)
+        _insert_events(
+            client,
+            user_id,
+            asset_id,
+            sched,
+            currency=currency,
+            fx_rate_jpy=fx_rate,
+        )
         return None
 
     return "対応していない資産種類です。"
@@ -156,13 +221,13 @@ def list_upcoming_events(client: Client, user_id: str) -> List[Dict]:
     today = date.today().isoformat()
     response = (
         client.table("income_events")
-        .select("id,scheduled_date,planned_amount,memo,asset:assets(name,asset_type)")
+        .select("id,scheduled_date,planned_amount,planned_amount_local,currency,fx_rate_jpy,memo,asset:assets(name,asset_type,currency)")
         .eq("user_id", user_id)
         .gte("scheduled_date", today)
         .order("scheduled_date")
         .execute()
     )
-    return response.data or []
+    return _apply_latest_jpy_amounts(client, response.data or [])
 
 
 def list_upcoming_events_horizon(
@@ -173,14 +238,14 @@ def list_upcoming_events_horizon(
     end = today + timedelta(days=days)
     response = (
         client.table("income_events")
-        .select("id,scheduled_date,planned_amount,memo,asset:assets(name,asset_type)")
+        .select("id,scheduled_date,planned_amount,planned_amount_local,currency,fx_rate_jpy,memo,asset:assets(name,asset_type,currency)")
         .eq("user_id", user_id)
         .gte("scheduled_date", str(today))
         .lte("scheduled_date", str(end))
         .order("scheduled_date")
         .execute()
     )
-    return response.data or []
+    return _apply_latest_jpy_amounts(client, response.data or [])
 
 
 def list_events_between(
@@ -189,7 +254,7 @@ def list_events_between(
     response = (
         client.table("income_events")
         .select(
-            "id,scheduled_date,planned_amount,memo,asset_id,asset:assets(name,asset_type)"
+            "id,scheduled_date,planned_amount,planned_amount_local,currency,fx_rate_jpy,memo,asset_id,asset:assets(name,asset_type,currency)"
         )
         .eq("user_id", user_id)
         .gte("scheduled_date", str(start))
@@ -197,21 +262,21 @@ def list_events_between(
         .order("scheduled_date")
         .execute()
     )
-    return response.data or []
+    return _apply_latest_jpy_amounts(client, response.data or [])
 
 
 def get_event(client: Client, user_id: str, event_id: str) -> Optional[Dict]:
     response = (
         client.table("income_events")
         .select(
-            "id,scheduled_date,planned_amount,memo,asset_id,asset:assets(name,asset_type)"
+            "id,scheduled_date,planned_amount,planned_amount_local,currency,fx_rate_jpy,memo,asset_id,asset:assets(name,asset_type,currency)"
         )
         .eq("user_id", user_id)
         .eq("id", event_id)
         .limit(1)
         .execute()
     )
-    data = response.data or []
+    data = _apply_latest_jpy_amounts(client, response.data or [])
     return data[0] if data else None
 
 
@@ -220,11 +285,19 @@ def build_source_breakdown_from_events(events: Sequence[Dict[str, Any]]) -> List
     out: List[Dict[str, Any]] = []
     for ev in events:
         ast = ev.get("asset") or {}
+        currency = str(ev.get("currency") or ast.get("currency") or "JPY").upper()
+        local_amount = _event_amount_local(ev)
+        fx_rate = float(ev.get("fx_rate_jpy") or 1)
+        jpy_amount = float(ev.get("planned_amount") or 0)
         out.append(
             {
                 "income_event_id": str(ev["id"]),
                 "asset_name": ast.get("name") or "",
-                "planned_amount": float(ev.get("planned_amount") or 0),
+                "planned_amount": jpy_amount,
+                "planned_amount_jpy": jpy_amount,
+                "planned_amount_local": local_amount,
+                "currency": currency,
+                "fx_rate_jpy": fx_rate,
             }
         )
     return out
@@ -236,12 +309,12 @@ def list_income_events_on_date(
     ds = payment_date.isoformat()
     response = (
         client.table("income_events")
-        .select("id,scheduled_date,planned_amount,asset:assets(name)")
+        .select("id,scheduled_date,planned_amount,planned_amount_local,currency,fx_rate_jpy,asset:assets(name,asset_type,currency)")
         .eq("user_id", user_id)
         .eq("scheduled_date", ds)
         .execute()
     )
-    rows = response.data or []
+    rows = _apply_latest_jpy_amounts(client, response.data or [])
     rows.sort(key=lambda e: ((e.get("asset") or {}).get("name") or ""))
     return rows
 
@@ -359,6 +432,7 @@ def list_all_spending_logs_for_display(client: Client, user_id: str, limit: int 
             "used_title,used_amount,note"
         )
         .eq("user_id", user_id)
+        .order("payment_date", desc=True)
         .order("logged_at", desc=True)
         .limit(limit)
         .execute()

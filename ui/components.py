@@ -8,16 +8,14 @@ from .photos import CATEGORY_IMAGES, HERO_IMAGE, PHOTO_ATTRIBUTION, fetch_image_
 
 
 def hero_section(*, title: str, kicker: str, lead: str) -> None:
-    """トップのヒーロー（横長写真 + タイポグラフィ）。写真は中央カラムで幅を抑える。"""
+    """トップのヒーロー（横長写真 + タイポグラフィ）。写真は狭い画面でも横幅いっぱいに収める。"""
     data = fetch_image_bytes(HERO_IMAGE)
-    _, mid, _ = st.columns([2.0, 5.0, 2.0])
-    with mid:
-        if data:
-            st.image(data, use_container_width=True)
-        else:
-            st.caption(
-                "写真を読み込めませんでした（ネットワークやファイアウォールを確認してください）。"
-            )
+    if data:
+        st.image(data, use_container_width=True)
+    else:
+        st.caption(
+            "写真を読み込めませんでした（ネットワークやファイアウォールを確認してください）。"
+        )
 
     st.markdown(
         f"""
@@ -46,12 +44,10 @@ def prose_caption(text: str) -> None:
 
 
 def category_mood_banner(category: str) -> None:
-    """選択カテゴリに合わせた横長ムード画像（ヒーより一回り狭く）。"""
+    """選択カテゴリに合わせた横長ムード画像。"""
     url = CATEGORY_IMAGES.get(category) or CATEGORY_IMAGES["その他"]
     data = fetch_image_bytes(url)
-    _, mid, _ = st.columns([2.5, 4.5, 2.5])
-    with mid:
-        if data:
-            st.image(data, use_container_width=True)
-        else:
-            st.caption("このカテゴリの写真を表示できませんでした（通信環境を確認してください）。")
+    if data:
+        st.image(data, use_container_width=True)
+    else:
+        st.caption("このカテゴリの写真を表示できませんでした（通信環境を確認してください）。")

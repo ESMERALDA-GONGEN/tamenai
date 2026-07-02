@@ -36,8 +36,15 @@ def format_investment_cell(asset: Dict[str, Any]) -> str:
     v = investment_amount_yen(asset)
     if v is None:
         return "—"
-    return f"{int(round(v)):,}"
+    currency = str(asset.get("currency") or "JPY")
+    if currency == "USD":
+        return f"USD {v:,.2f}"
+    return f"{int(round(v)):,}円"
 
 
 def format_annual_cell(asset: Dict[str, Any]) -> str:
-    return f"{int(round(annual_cashflow_yen(asset))):,}"
+    v = annual_cashflow_yen(asset)
+    currency = str(asset.get("currency") or "JPY")
+    if currency == "USD":
+        return f"USD {v:,.2f}"
+    return f"{int(round(v)):,}円"

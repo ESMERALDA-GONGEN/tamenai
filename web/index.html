@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#F5F4F1">
+<title>貯めない — 配当・利金を、人生に使う</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --accent: #5E6B63;
+  --accent-deep: #46524B;
+  --accent-soft: rgba(94, 107, 99, 0.12);
+  --bg: #F5F4F1;
+  --surface: #FFFFFF;
+  --ink: #1C1C1C;
+  --muted: #6B6B6B;
+  --faint: #9A9A9A;
+  --line: rgba(28, 28, 28, 0.08);
+  --shadow: 0 10px 40px rgba(15, 23, 42, 0.07);
+  --shadow-sm: 0 4px 16px rgba(15, 23, 42, 0.05);
+  --radius-lg: 22px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --serif: "Zen Old Mincho", "Hiragino Mincho ProN", serif;
+  --sans: "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.65;
+  padding-bottom: calc(76px + env(safe-area-inset-bottom));
+}
+@media (min-width: 880px) { body { padding-bottom: 40px; } }
+
+/* ---------- Top bar ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px clamp(16px, 4vw, 40px);
+  background: rgba(245, 244, 241, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+.wordmark {
+  font-family: var(--serif);
+  font-size: 1.25rem; font-weight: 700; letter-spacing: 0.14em;
+}
+.wordmark small {
+  display: block; font-family: var(--sans); font-weight: 500;
+  font-size: 0.58rem; letter-spacing: 0.3em; color: var(--muted); text-transform: uppercase;
+}
+.topbar-nav { display: none; gap: 4px; }
+@media (min-width: 880px) { .topbar-nav { display: flex; } }
+.topbar-nav button {
+  border: none; background: transparent; cursor: pointer;
+  font-family: var(--sans); font-size: 0.9rem; font-weight: 500; color: var(--muted);
+  padding: 8px 16px; border-radius: 99px; transition: all .18s;
+}
+.topbar-nav button.active { background: var(--ink); color: #fff; }
+.topbar-nav button:hover:not(.active) { background: var(--accent-soft); color: var(--ink); }
+.gear-btn {
+  border: 1px solid var(--line); background: var(--surface); cursor: pointer;
+  width: 38px; height: 38px; border-radius: 50%;
+  display: grid; place-items: center; color: var(--muted); transition: all .18s;
+}
+.gear-btn:hover { color: var(--ink); box-shadow: var(--shadow-sm); }
+
+/* ---------- Bottom nav (mobile) ---------- */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+  display: flex; justify-content: space-around;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid var(--line);
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+}
+@media (min-width: 880px) { .bottom-nav { display: none; } }
+.bottom-nav button {
+  border: none; background: transparent; cursor: pointer; flex: 1;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font-family: var(--sans); font-size: 0.62rem; font-weight: 600; color: var(--faint);
+  padding: 6px 0; border-radius: 12px; transition: color .18s;
+}
+.bottom-nav button svg { width: 22px; height: 22px; }
+.bottom-nav button.active { color: var(--accent-deep); }
+
+/* ---------- Layout ---------- */
+main { max-width: 960px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
+.page { display: none; animation: fadein .3s ease; }
+.page.active { display: block; }
+@keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative; margin: 18px 0 26px; border-radius: var(--radius-lg); overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.hero img { width: 100%; height: clamp(200px, 36vw, 330px); object-fit: cover; display: block; }
+.hero-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(100deg, rgba(18,22,20,0.72) 0%, rgba(18,22,20,0.28) 55%, rgba(18,22,20,0.05) 100%);
+  display: flex; flex-direction: column; justify-content: center;
+  padding: clamp(20px, 5vw, 48px);
+}
+.kicker {
+  font-size: 0.66rem; letter-spacing: 0.3em; text-transform: uppercase;
+  color: rgba(255,255,255,0.75); margin-bottom: 10px; font-weight: 600;
+}
+.hero h1 {
+  font-family: var(--serif); font-weight: 700;
+  font-size: clamp(1.7rem, 5.5vw, 2.7rem); letter-spacing: 0.06em;
+  color: #fff; line-height: 1.3;
+}
+.hero p.lead {
+  margin-top: 10px; max-width: 30rem;
+  color: rgba(255,255,255,0.85); font-size: clamp(0.82rem, 2.4vw, 0.98rem);
+}
+.photo-credit { position: absolute; right: 14px; bottom: 10px; font-size: 0.6rem; color: rgba(255,255,255,0.5); }
+
+/* ---------- Sections ---------- */
+.section { margin: 34px 0; }
+.section-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+.section-title { font-family: var(--serif); font-size: 1.3rem; font-weight: 700; letter-spacing: 0.05em; }
+.section-sub { font-size: 0.8rem; color: var(--muted); }
+
+/* ---------- Cards ---------- */
+.card {
+  background: var(--surface); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm); border: 1px solid var(--line);
+  padding: clamp(16px, 3vw, 24px);
+}
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 18px 0 26px; }
+.stat {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md);
+  padding: 16px 18px; box-shadow: var(--shadow-sm);
+}
+.stat .label { font-size: 0.68rem; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; font-weight: 600; }
+.stat .value { font-family: var(--serif); font-size: clamp(1.25rem, 3.4vw, 1.6rem); font-weight: 700; margin-top: 2px; }
+.stat .value small { font-size: 0.72rem; font-family: var(--sans); font-weight: 500; color: var(--muted); margin-left: 2px; }
+
+/* ---------- Timeline ---------- */
+.timeline { display: flex; flex-direction: column; gap: 10px; }
+.month-label {
+  font-family: var(--serif); font-size: 0.95rem; font-weight: 700; letter-spacing: 0.08em;
+  color: var(--accent-deep); margin: 14px 0 2px; display: flex; align-items: center; gap: 10px;
+}
+.month-label::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.pay-row {
+  display: flex; align-items: center; gap: 14px; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md);
+  padding: 13px 16px; transition: all .18s; box-shadow: var(--shadow-sm);
+}
+.pay-row:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+.pay-row.selected { border-color: var(--accent); background: linear-gradient(0deg, var(--accent-soft), var(--accent-soft)), var(--surface); }
+.pay-row .day {
+  min-width: 52px; text-align: center; border-right: 1px solid var(--line); padding-right: 12px;
+}
+.pay-row .day b { font-family: var(--serif); font-size: 1.35rem; font-weight: 700; display: block; line-height: 1.2; }
+.pay-row .day span { font-size: 0.62rem; color: var(--muted); letter-spacing: 0.08em; }
+.pay-row .names { flex: 1; font-size: 0.78rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pay-row .amt { font-family: var(--serif); font-weight: 700; font-size: 1.05rem; white-space: nowrap; }
+.pay-row .badge {
+  font-size: 0.62rem; background: var(--accent); color: #fff; font-weight: 600;
+  border-radius: 99px; padding: 2px 9px; white-space: nowrap;
+}
+
+/* ---------- Detail panel ---------- */
+.detail-total { font-family: var(--serif); font-size: clamp(1.9rem, 6vw, 2.6rem); font-weight: 700; line-height: 1.25; }
+.detail-total small { font-size: 0.95rem; color: var(--muted); font-family: var(--sans); font-weight: 500; }
+.hint { color: var(--muted); font-size: 0.9rem; margin: 8px 0 4px; }
+.breakdown { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 10px; }
+.breakdown li { list-style: none; display: flex; justify-content: space-between; gap: 12px; font-size: 0.82rem; color: var(--muted); padding: 3px 0; }
+.breakdown li b { color: var(--ink); font-weight: 600; }
+
+/* ---------- Category chips ---------- */
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
+.chip {
+  border: 1px solid var(--line); background: var(--surface); cursor: pointer;
+  font-family: var(--sans); font-size: 0.85rem; font-weight: 500;
+  padding: 8px 18px; border-radius: 99px; transition: all .16s; color: var(--muted);
+}
+.chip.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+.chip:hover:not(.active) { border-color: var(--accent); color: var(--ink); }
+
+.mood { border-radius: var(--radius-md); overflow: hidden; margin: 12px 0; position: relative; }
+.mood img { width: 100%; height: clamp(120px, 24vw, 190px); object-fit: cover; display: block; }
+.mood::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(18,22,20,0.25), transparent 50%); }
+
+.sugg { display: grid; gap: 10px; margin: 14px 0; }
+@media (min-width: 640px) { .sugg { grid-template-columns: repeat(3, 1fr); } }
+.sugg-item {
+  border: 1px solid var(--line); border-radius: var(--radius-md); padding: 13px 15px;
+  background: var(--surface); cursor: pointer; transition: all .16s; text-align: left; font-family: var(--sans);
+}
+.sugg-item:hover { border-color: var(--accent); box-shadow: var(--shadow-sm); }
+.sugg-item b { font-size: 0.88rem; font-weight: 600; display: block; }
+.sugg-item span { font-size: 0.74rem; color: var(--muted); }
+
+/* ---------- Forms ---------- */
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 0.74rem; font-weight: 600; color: var(--muted); letter-spacing: 0.06em; margin-bottom: 5px; }
+.field input, .field select, .field textarea {
+  width: 100%; font-family: var(--sans); font-size: 0.95rem; color: var(--ink);
+  background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  padding: 11px 13px; outline: none; transition: border-color .16s;
+}
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); background: #fff; }
+.field textarea { resize: vertical; min-height: 72px; }
+.form-grid { display: grid; gap: 0 16px; }
+@media (min-width: 640px) { .form-grid.cols-2 { grid-template-columns: 1fr 1fr; } .form-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; } }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-family: var(--sans); font-size: 0.92rem; font-weight: 600; cursor: pointer;
+  border-radius: 99px; padding: 12px 26px; border: none; transition: all .18s;
+}
+.btn-primary { background: var(--ink); color: #fff; }
+.btn-primary:hover { background: var(--accent-deep); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+.btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+.btn-ghost:hover { color: var(--ink); border-color: var(--muted); }
+.btn-danger { background: transparent; color: #A5484D; border: 1px solid rgba(165,72,77,0.3); }
+.btn-danger:hover { background: rgba(165,72,77,0.08); }
+.btn-sm { padding: 7px 16px; font-size: 0.8rem; }
+.btn-block { width: 100%; }
+
+.seg { display: inline-flex; background: var(--bg); border: 1px solid var(--line); border-radius: 99px; padding: 3px; margin-bottom: 18px; }
+.seg button {
+  border: none; background: transparent; cursor: pointer; font-family: var(--sans);
+  font-size: 0.88rem; font-weight: 600; color: var(--muted); padding: 8px 22px; border-radius: 99px; transition: all .16s;
+}
+.seg button.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+
+/* ---------- Asset cards ---------- */
+.asset-grid { display: grid; gap: 14px; }
+@media (min-width: 700px) { .asset-grid { grid-template-columns: 1fr 1fr; } }
+.asset-card { position: relative; }
+.asset-card .type-tag {
+  position: absolute; top: 18px; right: 18px;
+  font-size: 0.64rem; font-weight: 700; letter-spacing: 0.14em;
+  color: var(--accent-deep); background: var(--accent-soft); border-radius: 99px; padding: 3px 12px;
+}
+.asset-card h3 { font-family: var(--serif); font-size: 1.12rem; font-weight: 700; margin-bottom: 2px; padding-right: 70px; }
+.asset-card .sub { font-size: 0.74rem; color: var(--faint); margin-bottom: 12px; }
+.asset-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin-bottom: 12px; }
+.asset-meta div .k { font-size: 0.64rem; color: var(--muted); letter-spacing: 0.08em; }
+.asset-meta div .v { font-size: 0.92rem; font-weight: 600; }
+.next-pays { border-top: 1px dashed var(--line); padding-top: 10px; margin-bottom: 12px; }
+.next-pays li { list-style: none; display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); padding: 2px 0; }
+.card-actions { display: flex; gap: 8px; }
+
+/* ---------- Decided banners ---------- */
+.decided {
+  border-radius: var(--radius-lg); overflow: hidden; position: relative;
+  min-height: 120px; display: flex; flex-direction: column; justify-content: center;
+  padding: 20px 24px; background-size: cover; background-position: center;
+  box-shadow: var(--shadow-sm); margin-bottom: 12px; color: #fff;
+}
+.decided .date { font-size: 0.68rem; letter-spacing: 0.18em; opacity: 0.8; }
+.decided .title { font-family: var(--serif); font-size: 1.25rem; font-weight: 700; margin: 2px 0; }
+.decided .meta { font-size: 0.76rem; opacity: 0.85; }
+.decided .row-actions { position: absolute; top: 14px; right: 14px; display: flex; gap: 6px; }
+.decided .row-actions button {
+  border: none; cursor: pointer; background: rgba(255,255,255,0.18); color: #fff;
+  backdrop-filter: blur(6px); border-radius: 99px; font-size: 0.68rem; font-weight: 600; padding: 5px 12px;
+}
+.decided .row-actions button:hover { background: rgba(255,255,255,0.32); }
+
+/* ---------- Summary bars ---------- */
+.bar-wrap { margin: 10px 0 4px; }
+.bar-label { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+.bar-label b { color: var(--ink); }
+.bar { height: 10px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .5s ease; }
+.bar > i.spent { background: #B08968; }
+
+/* ---------- Empty state ---------- */
+.empty {
+  text-align: center; padding: clamp(36px, 8vw, 70px) 20px;
+  border: 1.5px dashed var(--line); border-radius: var(--radius-lg); background: rgba(255,255,255,0.5);
+}
+.empty h3 { font-family: var(--serif); font-size: 1.25rem; font-weight: 700; margin-bottom: 8px; }
+.empty p { font-size: 0.86rem; color: var(--muted); max-width: 26rem; margin: 0 auto 18px; }
+.empty .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+/* ---------- Modal ---------- */
+dialog {
+  border: none; border-radius: var(--radius-lg); box-shadow: var(--shadow);
+  padding: clamp(20px, 4vw, 32px); max-width: 460px; width: calc(100vw - 40px);
+  background: var(--surface); color: var(--ink);
+}
+dialog::backdrop { background: rgba(20, 24, 22, 0.4); backdrop-filter: blur(3px); }
+dialog h3 { font-family: var(--serif); font-size: 1.2rem; margin-bottom: 16px; }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; flex-wrap: wrap; }
+
+/* ---------- Toast ---------- */
+#toast {
+  position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px);
+  background: var(--ink); color: #fff; font-size: 0.84rem; font-weight: 500;
+  border-radius: 99px; padding: 11px 24px; opacity: 0; pointer-events: none;
+  transition: all .3s ease; z-index: 99; white-space: nowrap; box-shadow: var(--shadow);
+}
+@media (min-width: 880px) { #toast { bottom: 40px; } }
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.muted-note { font-size: 0.76rem; color: var(--faint); }
+.divider { height: 1px; background: var(--line); margin: 22px 0; border: none; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wordmark">貯めない<small>Spend, don't hoard</small></div>
+  <nav class="topbar-nav" id="topNav"></nav>
+  <button class="gear-btn" id="gearBtn" aria-label="設定">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+  </button>
+</header>
+
+<main>
+  <!-- ============ HOME ============ -->
+  <section class="page" id="page-home">
+    <div class="hero">
+      <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=85" alt="">
+      <div class="hero-overlay">
+        <p class="kicker">Dividends into life</p>
+        <h1>配当・利金を、<br>人生に使う。</h1>
+        <p class="lead">貯めるより、使う。入金予定を眺めて、その日をどんな一日にするか、静かに決めていくアプリです。</p>
+      </div>
+      <span class="photo-credit">Photos: Unsplash</span>
+    </div>
+
+    <div class="stat-grid" id="homeStats"></div>
+
+    <div class="section">
+      <div class="section-head">
+        <h2 class="section-title">これからの入金</h2>
+        <span class="section-sub">今日から365日先まで</span>
+      </div>
+      <div id="upcomingList"></div>
+    </div>
+
+    <div class="section hidden" id="detailSection">
+      <div class="section-head">
+        <h2 class="section-title" id="detailDateTitle"></h2>
+        <span class="section-sub">この日をどう使いますか</span>
+      </div>
+      <div class="card" id="detailCard"></div>
+    </div>
+
+    <div class="section" id="decidedSection">
+      <div class="section-head">
+        <h2 class="section-title">使いみちの記録</h2>
+        <span class="section-sub" id="decidedCount"></span>
+      </div>
+      <div id="decidedList"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h2 class="section-title">年間のまとめ</h2>
+        <div>
+          <select id="summaryYear" style="border:1px solid var(--line); border-radius:8px; padding:5px 10px; font-family:var(--sans); background:var(--surface);"></select>
+        </div>
+      </div>
+      <div class="card" id="summaryCard"></div>
+    </div>
+  </section>
+
+  <!-- ============ ASSETS ============ -->
+  <section class="page" id="page-assets">
+    <div class="section">
+      <div class="section-head">
+        <h2 class="section-title">資産情報</h2>
+        <span class="section-sub" id="assetsCount"></span>
+      </div>
+      <div id="assetsList"></div>
+    </div>
+  </section>
+
+  <!-- ============ REGISTER ============ -->
+  <section class="page" id="page-register">
+    <div class="section">
+      <div class="section-head">
+        <h2 class="section-title" id="regTitle">資産を登録する</h2>
+        <span class="section-sub">株式・債券の入金予定を自動計算します</span>
+      </div>
+      <div class="card">
+        <div class="seg" id="typeSeg">
+          <button data-type="株式" class="active">株式</button>
+          <button data-type="債券">債券</button>
+        </div>
+
+        <div class="form-grid cols-2">
+          <div class="field"><label>銘柄名</label><input id="f_name" placeholder="例：安定配当ホールディングス"></div>
+          <div class="field"><label>通貨</label>
+            <select id="f_currency"><option value="JPY">JPY（円）</option><option value="USD">USD（米ドル）</option></select>
+          </div>
+        </div>
+
+        <!-- stock fields -->
+        <div id="stockFields">
+          <div class="form-grid cols-3">
+            <div class="field"><label>株数</label><input id="f_shares" type="number" min="0" step="any" placeholder="100"></div>
+            <div class="field"><label>1株あたり年間配当</label><input id="f_dps" type="number" min="0" step="any" placeholder="80"></div>
+            <div class="field"><label>当初投資額（円・任意）</label><input id="f_invest" type="number" min="0" step="any" placeholder="500000"></div>
+          </div>
+        </div>
+
+        <!-- bond fields -->
+        <div id="bondFields" class="hidden">
+          <div class="form-grid cols-2">
+            <div class="field"><label>額面</label><input id="f_face" type="number" min="0" step="any" placeholder="1000000"></div>
+            <div class="field"><label>クーポン年率（%）</label><input id="f_coupon" type="number" min="0" step="any" placeholder="1.2"></div>
+            <div class="field"><label>購入日</label><input id="f_purchase" type="date"></div>
+            <div class="field"><label>満期日</label><input id="f_maturity" type="date"></div>
+          </div>
+          <p class="muted-note" style="margin:-4px 0 14px;">各回の利金は半年クーポン（182日相当）を保有日数で日割りします。初回は購入日から、最終回は満期日までで調整します。</p>
+        </div>
+
+        <div class="form-grid cols-2">
+          <div class="field"><label>1回目の入金（月／日）</label>
+            <div style="display:flex; gap:8px;">
+              <select id="f_m1" style="flex:1;"></select><select id="f_d1" style="flex:1;"></select>
+            </div>
+          </div>
+          <div class="field"><label id="lbl_p2">2回目の入金（月／日）<span id="lbl_p2_opt" class="muted-note">・株式は任意</span></label>
+            <div style="display:flex; gap:8px;">
+              <select id="f_m2" style="flex:1;"></select><select id="f_d2" style="flex:1;"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="field"><label>メモ（任意）</label><input id="f_memo" placeholder=""></div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
+          <button class="btn btn-primary" id="saveAssetBtn">保存する</button>
+          <button class="btn btn-ghost hidden" id="cancelEditBtn">編集をやめる</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ SETTINGS MODAL ============ -->
+<dialog id="settingsModal">
+  <h3>設定とデータ</h3>
+  <div class="field">
+    <label>USD/JPY 換算レート</label>
+    <input id="s_fx" type="number" min="1" step="any">
+    <p class="muted-note" style="margin-top:4px;">USD建て資産の円換算に使います。</p>
+  </div>
+  <hr class="divider">
+  <div style="display:flex; gap:10px; flex-wrap:wrap;">
+    <button class="btn btn-ghost btn-sm" id="exportBtn">データを書き出す（JSON）</button>
+    <button class="btn btn-ghost btn-sm" id="importBtn">読み込む</button>
+    <input type="file" id="importFile" accept=".json" class="hidden">
+  </div>
+  <p class="muted-note" style="margin-top:10px;">データはこの端末のブラウザにのみ保存されます。機種変更や別端末への引き継ぎには書き出しをご利用ください。</p>
+  <hr class="divider">
+  <button class="btn btn-danger btn-sm" id="resetBtn">すべてのデータを消す</button>
+  <div class="modal-actions">
+    <button class="btn btn-primary btn-sm" id="closeSettings">閉じる</button>
+  </div>
+</dialog>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+
+/* ==================== data layer ==================== */
+const STORE_KEY = "tamenai_v1";
+const CATEGORIES = ["食事", "旅行", "体験", "その他", "再投資"];
+const HALF_YEAR_DAYS = 182;
+
+const CATEGORY_IMAGES = {
+  "食事": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=85",
+  "旅行": "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=85",
+  "体験": "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=85",
+  "その他": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=85",
+  "再投資": "https://images.unsplash.com/photo-1524758631624-e2822e304c36?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=85",
+};
+
+const SUGGESTION_MASTER = [
+  { category: "食事", price_min: 1000,  price_max: 3000,  title: "ちょっと良いランチ",   description: "近所の人気店でランチを楽しむ" },
+  { category: "食事", price_min: 3001,  price_max: 7000,  title: "コースディナー",       description: "記念日に使える少し贅沢な食事" },
+  { category: "食事", price_min: 7001,  price_max: 15000, title: "家族で外食",           description: "家族みんなで満足できる外食" },
+  { category: "旅行", price_min: 3000,  price_max: 10000, title: "日帰り温泉",           description: "近場でのんびりリフレッシュ" },
+  { category: "旅行", price_min: 10001, price_max: 30000, title: "近郊1泊旅行",          description: "週末を使った小旅行" },
+  { category: "旅行", price_min: 30001, price_max: 80000, title: "国内2-3日旅行",        description: "交通費込みでしっかり旅行" },
+  { category: "体験", price_min: 1000,  price_max: 5000,  title: "映画・美術館",         description: "気軽に感性を満たす体験" },
+  { category: "体験", price_min: 5001,  price_max: 15000, title: "ワークショップ参加",   description: "新しい趣味を試す体験" },
+  { category: "体験", price_min: 15001, price_max: 50000, title: "1dayアクティビティ",   description: "思い出に残る非日常体験" },
+];
+
+let state = load();
+function load() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const s = JSON.parse(raw);
+      if (s && Array.isArray(s.assets) && Array.isArray(s.logs)) {
+        s.settings = Object.assign({ usdJpy: 150 }, s.settings || {});
+        return s;
+      }
+    }
+  } catch (e) { /* fallthrough to fresh state */ }
+  return { assets: [], logs: [], settings: { usdJpy: 150 } };
+}
+function save() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+function uid() { return (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)); }
+
+/* ==================== date utils ==================== */
+function toISO(d) {
+  const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, "0"), day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+function fromISO(s) { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }
+function today() { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+function addDays(d, n) { const c = new Date(d); c.setDate(c.getDate() + n); return c; }
+function daysBetween(a, b) { return Math.round((b - a) / 86400000); }
+function safeDate(y, m, d) {
+  if (m < 1 || m > 12 || d < 1) return null;
+  const last = new Date(y, m, 0).getDate();
+  return new Date(y, m - 1, Math.min(d, last));
+}
+function fmtDateJP(iso) {
+  const d = fromISO(iso);
+  const w = ["日", "月", "火", "水", "木", "金", "土"][d.getDay()];
+  return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日（${w}）`;
+}
+function yen(n) { return Math.round(n).toLocaleString("ja-JP") + "円"; }
+
+/* ==================== schedule engine (ported) ==================== */
+function iterYearlyPaymentDates(yFrom, yTo, m1, d1, m2, d2) {
+  const out = new Set();
+  for (let y = yFrom; y <= yTo; y++) {
+    const a = safeDate(y, m1, d1);
+    if (a) out.add(toISO(a));
+    if (m2 != null && d2 != null) {
+      const b = safeDate(y, m2, d2);
+      if (b) out.add(toISO(b));
+    }
+  }
+  return [...out].sort();
+}
+
+function generateStockSchedule(asset, yFrom, yTo) {
+  const hasSecond = asset.m2 != null && asset.d2 != null;
+  const annual = (asset.shares || 0) * (asset.dps || 0);
+  const amtFirst = hasSecond ? annual / 2 : annual;
+  const amtSecond = hasSecond ? annual / 2 : 0;
+  const dates = iterYearlyPaymentDates(yFrom, yTo, asset.m1, asset.d1, hasSecond ? asset.m2 : null, hasSecond ? asset.d2 : null);
+  return dates.map(iso => {
+    let amt = amtFirst;
+    if (hasSecond) {
+      const y = fromISO(iso).getFullYear();
+      const yearDates = iterYearlyPaymentDates(y, y, asset.m1, asset.d1, asset.m2, asset.d2);
+      amt = iso === yearDates[0] ? amtFirst : amtSecond;
+    }
+    return { date: iso, amount: Math.round(amt * 100) / 100 };
+  });
+}
+
+function generateBondSchedule(asset) {
+  const purchase = fromISO(asset.purchaseDate);
+  const maturity = fromISO(asset.maturityDate);
+  if (maturity < purchase) return [];
+  const halfCoupon = (asset.face || 0) * ((asset.couponPct || 0) / 100) / 2;
+  const couponDates = iterYearlyPaymentDates(
+    purchase.getFullYear() - 1, maturity.getFullYear() + 1,
+    asset.m1, asset.d1, asset.m2, asset.d2
+  ).map(fromISO).filter(d => d >= purchase && d <= maturity).sort((a, b) => a - b);
+
+  const result = [];
+  let boundary = purchase;
+  for (const cd of couponDates) {
+    if (cd <= boundary) continue;
+    const days = daysBetween(boundary, cd);
+    if (days <= 0) continue;
+    result.push({ date: toISO(cd), amount: Math.round(halfCoupon * days / HALF_YEAR_DAYS * 100) / 100 });
+    boundary = cd;
+  }
+  if (boundary < maturity) {
+    const days = daysBetween(boundary, maturity);
+    if (days > 0) result.push({ date: toISO(maturity), amount: Math.round(halfCoupon * days / HALF_YEAR_DAYS * 100) / 100 });
+  }
+  return result;
+}
+
+function fxRate(currency) { return currency === "USD" ? (state.settings.usdJpy || 150) : 1; }
+
+function eventsForAsset(asset) {
+  const t = today();
+  let sched;
+  if (asset.type === "株式") sched = generateStockSchedule(asset, t.getFullYear(), t.getFullYear() + 5);
+  else sched = generateBondSchedule(asset);
+  const fx = fxRate(asset.currency);
+  return sched.map(ev => ({
+    date: ev.date, asset,
+    amountLocal: ev.amount,
+    amountJpy: Math.round(ev.amount * fx * 100) / 100,
+  }));
+}
+
+function allEvents() { return state.assets.flatMap(eventsForAsset).sort((a, b) => a.date.localeCompare(b.date)); }
+
+function upcomingByDate(days = 365) {
+  const t = toISO(today()), end = toISO(addDays(today(), days));
+  const map = new Map();
+  for (const ev of allEvents()) {
+    if (ev.date < t || ev.date > end) continue;
+    if (!map.has(ev.date)) map.set(ev.date, { totalJpy: 0, items: [] });
+    const g = map.get(ev.date);
+    g.totalJpy += ev.amountJpy;
+    g.items.push(ev);
+  }
+  return map;
+}
+
+/* ==================== copy / suggestions (ported) ==================== */
+function experienceHint(y) {
+  if (!(y > 0)) return "金額が決まったら、どんな一日にできるか、静かに想像してみてください。";
+  if (y < 2500) return "街の小さなレストランや、カフェでのんびり、といった余韻にちょうどよいかもしれません。";
+  if (y < 8000) return "少し凝ったランチや、夜の一杯が、自然なイメージになりそうです。";
+  if (y < 25000) return "日帰りの温泉や、近くへの小旅行が、現実的なレンジです。";
+  if (y < 80000) return "宿を伴う小旅行や、家族での外出が、ふと想像に浮かぶかもしれません。";
+  return "遠めの旅や、記念に残る体験にも、そっと届く規模かもしれません。";
+}
+
+function pickSuggestions(amount) {
+  const result = { "食事": [], "旅行": [], "体験": [], "その他": [], "再投資": [] };
+  const sorted = [...SUGGESTION_MASTER].sort((a, b) => a.price_max - b.price_max);
+  for (const row of sorted) {
+    if (row.price_min <= amount && amount <= row.price_max) result[row.category].push(row);
+  }
+  for (const cat of ["食事", "旅行", "体験"]) {
+    if (result[cat].length < 3) {
+      for (const row of sorted) {
+        if (row.category !== cat) continue;
+        if (row.price_max <= amount && !result[cat].includes(row)) result[cat].push(row);
+        if (result[cat].length >= 3) break;
+      }
+    }
+    result[cat] = result[cat].slice(0, 3);
+  }
+  return result;
+}
+
+/* ==================== ui state ==================== */
+let currentPage = "home";
+let selectedDate = null;
+let selectedCategory = CATEGORIES[0];
+let editingAssetId = null;
+let editingLogId = null;
+let regType = "株式";
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+/* ==================== navigation ==================== */
+const NAV = [
+  { id: "home", label: "ホーム", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>' },
+  { id: "assets", label: "資産", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>' },
+  { id: "register", label: "登録", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>' },
+];
+
+function buildNav() {
+  $("#topNav").innerHTML = NAV.map(n => `<button data-page="${n.id}">${n.label}</button>`).join("");
+  const bottom = document.createElement("nav");
+  bottom.className = "bottom-nav";
+  bottom.innerHTML = NAV.map(n => `<button data-page="${n.id}">${n.icon}<span>${n.label}</span></button>`).join("");
+  document.body.appendChild(bottom);
+  $$("[data-page]").forEach(b => b.addEventListener("click", () => go(b.dataset.page)));
+}
+
+function go(page) {
+  currentPage = page;
+  $$(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + page));
+  $$("[data-page]").forEach(b => b.classList.toggle("active", b.dataset.page === page));
+  if (page === "home") renderHome();
+  if (page === "assets") renderAssets();
+  if (page === "register" && !editingAssetId) resetAssetForm();
+  window.scrollTo({ top: 0 });
+}
+
+/* ==================== home ==================== */
+function renderHome() {
+  renderStats();
+  renderUpcoming();
+  renderDetail();
+  renderDecided();
+  renderSummary();
+}
+
+function renderStats() {
+  const map = upcomingByDate(365);
+  let total = 0, count = 0, next = null;
+  for (const [date, g] of map) {
+    total += g.totalJpy; count++;
+    if (!next) next = { date, total: g.totalJpy };
+  }
+  const annual = state.assets.reduce((s, a) => {
+    const cf = a.type === "株式" ? (a.shares || 0) * (a.dps || 0) : (a.face || 0) * (a.couponPct || 0) / 100;
+    return s + cf * fxRate(a.currency);
+  }, 0);
+  $("#homeStats").innerHTML = `
+    <div class="stat"><div class="label">次の入金</div><div class="value">${next ? `${fromISO(next.date).getMonth() + 1}/${fromISO(next.date).getDate()}<small>${yen(next.total)}</small>` : "—"}</div></div>
+    <div class="stat"><div class="label">365日の入金見込み</div><div class="value">${yen(total)}</div></div>
+    <div class="stat"><div class="label">入金回数 / 年</div><div class="value">${count}<small>回</small></div></div>
+    <div class="stat"><div class="label">年間配当・利金（概算）</div><div class="value">${yen(annual)}</div></div>`;
+}
+
+function renderUpcoming() {
+  const wrap = $("#upcomingList");
+  const map = upcomingByDate(365);
+  if (state.assets.length === 0) {
+    wrap.innerHTML = `
+      <div class="empty">
+        <h3>まだ資産が登録されていません</h3>
+        <p>株式や債券を登録すると、配当・利金の入金予定がここに並びます。まずはサンプルで雰囲気を見てみますか？</p>
+        <div class="actions">
+          <button class="btn btn-primary" onclick="go('register')">資産を登録する</button>
+          <button class="btn btn-ghost" onclick="loadSample()">サンプルデータを入れる</button>
+        </div>
+      </div>`;
+    return;
+  }
+  if (map.size === 0) {
+    wrap.innerHTML = `<div class="empty"><h3>この365日に入金予定はありません</h3><p>資産の入金月日や満期日を確認してみてください。</p></div>`;
+    return;
+  }
+  const logsByDate = Object.fromEntries(state.logs.map(l => [l.paymentDate, l]));
+  let html = '<div class="timeline">';
+  let lastMonth = "";
+  for (const [date, g] of map) {
+    const d = fromISO(date);
+    const mk = `${d.getFullYear()}年${d.getMonth() + 1}月`;
+    if (mk !== lastMonth) { html += `<div class="month-label">${mk}</div>`; lastMonth = mk; }
+    const names = [...new Set(g.items.map(i => i.asset.name))].join("・");
+    const logged = logsByDate[date];
+    html += `
+      <div class="pay-row ${selectedDate === date ? "selected" : ""}" onclick="selectDate('${date}')">
+        <div class="day"><b>${d.getDate()}</b><span>${["日","月","火","水","木","金","土"][d.getDay()]}曜</span></div>
+        <div class="names">${esc(names)}</div>
+        ${logged ? '<span class="badge">決定済み</span>' : ""}
+        <div class="amt">${yen(g.totalJpy)}</div>
+      </div>`;
+  }
+  wrap.innerHTML = html + "</div>";
+}
+
+function selectDate(date) {
+  selectedDate = selectedDate === date ? null : date;
+  renderUpcoming();
+  renderDetail();
+  if (selectedDate) $("#detailSection").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function renderDetail() {
+  const sec = $("#detailSection");
+  if (!selectedDate) { sec.classList.add("hidden"); return; }
+  const map = upcomingByDate(365);
+  const g = map.get(selectedDate);
+  if (!g) { sec.classList.add("hidden"); selectedDate = null; return; }
+  sec.classList.remove("hidden");
+  $("#detailDateTitle").textContent = fmtDateJP(selectedDate);
+
+  const existing = state.logs.find(l => l.paymentDate === selectedDate);
+  const sugg = pickSuggestions(g.totalJpy);
+  const rows = sugg[selectedCategory] || [];
+
+  let suggHtml = "";
+  if (selectedCategory === "その他") suggHtml = `<p class="muted-note">タイトル・メモに自由に書いてください。</p>`;
+  else if (selectedCategory === "再投資") suggHtml = `<p class="muted-note">タイトル・メモで内容を書いてください。</p>`;
+  else if (rows.length === 0) suggHtml = `<p class="muted-note">候補はありません。自由にどうぞ。</p>`;
+  else suggHtml = `<div class="sugg">${rows.map(r => `
+    <button class="sugg-item" onclick="applySuggestion('${esc(r.title)}')">
+      <b>${esc(r.title)}</b><span>${esc(r.description)}</span>
+    </button>`).join("")}</div>`;
+
+  $("#detailCard").innerHTML = `
+    <div class="detail-total">${yen(g.totalJpy)} <small>この日の入金見込み</small></div>
+    <p class="hint">${experienceHint(g.totalJpy)}</p>
+    <ul class="breakdown">
+      ${g.items.map(i => `<li><b>${esc(i.asset.name)}（${i.asset.type}）</b><span>${i.asset.currency === "USD" ? `${yen(i.amountJpy)}（USD ${i.amountLocal.toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2})} × ${fxRate("USD")}）` : yen(i.amountJpy)}</span></li>`).join("")}
+    </ul>
+    ${existing ? `<hr class="divider"><p class="muted-note">この入金日はすでに記録済みです（${esc(existing.category)}／${esc(existing.title || "無題")}）。下の記録一覧から編集できます。</p>` : `
+    <hr class="divider">
+    <div class="chips">${CATEGORIES.map(c => `<button class="chip ${c === selectedCategory ? "active" : ""}" onclick="pickCategory('${c}')">${c}</button>`).join("")}</div>
+    <div class="mood"><img src="${CATEGORY_IMAGES[selectedCategory]}" alt="" loading="lazy"></div>
+    ${suggHtml}
+    <div class="form-grid cols-2" style="margin-top:14px;">
+      <div class="field"><label>タイトル</label><input id="log_title" placeholder="例：日帰り温泉"></div>
+      <div class="field"><label>金額（円）</label><input id="log_amount" type="number" min="0" step="1" value="0"></div>
+    </div>
+    <div class="field"><label>メモ</label><textarea id="log_note" placeholder=""></textarea></div>
+    <button class="btn btn-primary btn-block" onclick="saveLog()">この使いみちに決める</button>`}`;
+}
+
+function pickCategory(c) { selectedCategory = c; renderDetail(); }
+function applySuggestion(title) { const el = $("#log_title"); if (el) { el.value = title; el.focus(); } }
+
+function saveLog() {
+  const g = upcomingByDate(365).get(selectedDate);
+  if (!g) return;
+  if (state.logs.some(l => l.paymentDate === selectedDate)) { toast("この入金日は記録済みです"); return; }
+  const breakdown = g.items.map(i => ({
+    asset_name: i.asset.name, asset_type: i.asset.type,
+    planned_amount: i.amountJpy, planned_amount_local: i.amountLocal,
+    currency: i.asset.currency, fx_rate_jpy: fxRate(i.asset.currency),
+  }));
+  state.logs.push({
+    id: uid(), paymentDate: selectedDate, breakdown,
+    category: selectedCategory,
+    title: ($("#log_title")?.value || "").trim(),
+    amount: Math.max(0, Number($("#log_amount")?.value || 0)),
+    note: ($("#log_note")?.value || "").trim(),
+    loggedAt: new Date().toISOString(),
+  });
+  save();
+  toast("記録しました");
+  renderHome();
+}
+
+/* ==================== decided list ==================== */
+function breakdownTotal(b) { return (b || []).reduce((s, x) => s + Number(x.planned_amount || 0), 0); }
+
+function renderDecided() {
+  const wrap = $("#decidedList");
+  const logs = [...state.logs].sort((a, b) => b.paymentDate.localeCompare(a.paymentDate));
+  $("#decidedCount").textContent = logs.length ? `${logs.length}件` : "";
+  if (logs.length === 0) {
+    wrap.innerHTML = `<p class="muted-note">入金日を選んで使いみちを決めると、ここに記録が並びます。</p>`;
+    return;
+  }
+  wrap.innerHTML = logs.map(l => {
+    if (editingLogId === l.id) return renderLogEditor(l);
+    const img = CATEGORY_IMAGES[l.category] || CATEGORY_IMAGES["その他"];
+    return `
+    <div class="decided" style="background-image: linear-gradient(90deg, rgba(20,24,22,0.72), rgba(20,24,22,0.2)), url('${img}');">
+      <div class="row-actions">
+        <button onclick="editLog('${l.id}')">編集</button>
+        <button onclick="deleteLog('${l.id}')">削除</button>
+      </div>
+      <div class="date">${fmtDateJP(l.paymentDate)}</div>
+      <div class="title">${esc(l.title || "（無題）")}</div>
+      <div class="meta">${esc(l.category)} / ${yen(l.amount)}　・　入金合計 ${yen(breakdownTotal(l.breakdown))}</div>
+      ${l.note ? `<div class="meta" style="margin-top:4px; opacity:0.7;">${esc(l.note)}</div>` : ""}
+    </div>`;
+  }).join("");
+}
+
+function renderLogEditor(l) {
+  return `
+  <div class="card" style="margin-bottom:12px;">
+    <p class="muted-note" style="margin-bottom:10px;">${fmtDateJP(l.paymentDate)} の記録を編集</p>
+    <div class="chips">${CATEGORIES.map(c => `<button class="chip ${c === l.category ? "active" : ""}" onclick="updateLogField('${l.id}','category','${c}')">${c}</button>`).join("")}</div>
+    <div class="form-grid cols-2">
+      <div class="field"><label>タイトル</label><input id="el_title_${l.id}" value="${esc(l.title)}"></div>
+      <div class="field"><label>金額（円）</label><input id="el_amount_${l.id}" type="number" min="0" value="${l.amount}"></div>
+    </div>
+    <div class="field"><label>メモ</label><textarea id="el_note_${l.id}">${esc(l.note)}</textarea></div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-primary btn-sm" onclick="commitLogEdit('${l.id}')">保存</button>
+      <button class="btn btn-ghost btn-sm" onclick="editingLogId=null; renderDecided();">閉じる</button>
+    </div>
+  </div>`;
+}
+
+function editLog(id) { editingLogId = id; renderDecided(); }
+function updateLogField(id, field, value) {
+  const l = state.logs.find(x => x.id === id);
+  if (l) { l[field] = value; save(); renderDecided(); }
+}
+function commitLogEdit(id) {
+  const l = state.logs.find(x => x.id === id);
+  if (!l) return;
+  l.title = ($(`#el_title_${id}`)?.value || "").trim();
+  l.amount = Math.max(0, Number($(`#el_amount_${id}`)?.value || 0));
+  l.note = ($(`#el_note_${id}`)?.value || "").trim();
+  editingLogId = null;
+  save(); toast("更新しました"); renderHome();
+}
+function deleteLog(id) {
+  if (!confirm("この記録を削除しますか？")) return;
+  state.logs = state.logs.filter(l => l.id !== id);
+  save(); toast("削除しました"); renderHome();
+}
+
+/* ==================== yearly summary ==================== */
+function renderSummary() {
+  const sel = $("#summaryYear");
+  const years = new Set([today().getFullYear(), ...state.logs.map(l => fromISO(l.paymentDate).getFullYear())]);
+  const sorted = [...years].sort((a, b) => b - a);
+  const current = Number(sel.value) || today().getFullYear();
+  sel.innerHTML = sorted.map(y => `<option value="${y}" ${y === current ? "selected" : ""}>${y}年</option>`).join("");
+
+  const year = Number(sel.value);
+  const logs = state.logs.filter(l => fromISO(l.paymentDate).getFullYear() === year);
+  const incoming = logs.reduce((s, l) => s + breakdownTotal(l.breakdown), 0);
+  const spent = logs.filter(l => l.category !== "再投資").reduce((s, l) => s + l.amount, 0);
+  const reinvested = logs.filter(l => l.category === "再投資").reduce((s, l) => s + l.amount, 0);
+
+  const byCat = {};
+  for (const c of CATEGORIES) byCat[c] = 0;
+  for (const l of logs) byCat[l.category] += l.amount;
+  const maxCat = Math.max(1, ...Object.values(byCat));
+
+  $("#summaryCard").innerHTML = `
+    <div class="stat-grid" style="margin:0 0 6px;">
+      <div class="stat" style="box-shadow:none;"><div class="label">記録した入金合計</div><div class="value">${yen(incoming)}</div></div>
+      <div class="stat" style="box-shadow:none;"><div class="label">人生に使った</div><div class="value">${yen(spent)}</div></div>
+      <div class="stat" style="box-shadow:none;"><div class="label">再投資した</div><div class="value">${yen(reinvested)}</div></div>
+    </div>
+    ${logs.length === 0 ? '<p class="muted-note">この年の記録はまだありません。</p>' : `
+    <hr class="divider">
+    ${CATEGORIES.filter(c => byCat[c] > 0).map(c => `
+      <div class="bar-wrap">
+        <div class="bar-label"><b>${c}</b><span>${yen(byCat[c])}</span></div>
+        <div class="bar"><i class="${c === "再投資" ? "" : "spent"}" style="width:${Math.round(byCat[c] / maxCat * 100)}%"></i></div>
+      </div>`).join("")}`}`;
+}
+
+/* ==================== assets page ==================== */
+function renderAssets() {
+  const wrap = $("#assetsList");
+  $("#assetsCount").textContent = state.assets.length ? `${state.assets.length}件` : "";
+  if (state.assets.length === 0) {
+    wrap.innerHTML = `<div class="empty"><h3>資産はまだありません</h3><p>登録タブから株式・債券を追加してください。</p>
+      <div class="actions"><button class="btn btn-primary" onclick="go('register')">資産を登録する</button></div></div>`;
+    return;
+  }
+  const t = toISO(today());
+  wrap.innerHTML = `<div class="asset-grid">` + state.assets.map(a => {
+    const evs = eventsForAsset(a).filter(e => e.date >= t).slice(0, 2);
+    const invest = a.type === "株式" ? a.investYen : a.face * fxRate(a.currency);
+    const annual = (a.type === "株式" ? (a.shares || 0) * (a.dps || 0) : (a.face || 0) * (a.couponPct || 0) / 100);
+    const fmtLocal = v => a.currency === "USD" ? `USD ${Number(v).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2})}` : yen(v);
+    return `
+    <div class="card asset-card">
+      <span class="type-tag">${a.type}${a.currency === "USD" ? "・USD" : ""}</span>
+      <h3>${esc(a.name)}</h3>
+      <div class="sub">${a.type === "債券" ? `満期 ${a.maturityDate}` : `入金 ${a.m1}/${a.d1}${a.m2 ? `・${a.m2}/${a.d2}` : ""}`}${a.memo ? `　${esc(a.memo)}` : ""}</div>
+      <div class="asset-meta">
+        <div><div class="k">当初投資額</div><div class="v">${invest ? yen(invest) : "—"}</div></div>
+        <div><div class="k">年間配当・利金（概算）</div><div class="v">${fmtLocal(annual)}</div></div>
+      </div>
+      ${evs.length ? `<ul class="next-pays">${evs.map(e => `<li><span>${fmtDateJP(e.date)}</span><b>${yen(e.amountJpy)}</b></li>`).join("")}</ul>` : `<p class="muted-note" style="margin-bottom:12px;">今後の入金予定はありません。</p>`}
+      <div class="card-actions">
+        <button class="btn btn-ghost btn-sm" onclick="editAsset('${a.id}')">編集</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteAsset('${a.id}')">削除</button>
+      </div>
+    </div>`;
+  }).join("") + `</div>`;
+}
+
+function deleteAsset(id) {
+  if (!confirm("この資産を削除しますか？（入金予定も消えます）")) return;
+  state.assets = state.assets.filter(a => a.id !== id);
+  save(); toast("削除しました"); renderAssets(); 
+}
+
+/* ==================== register / edit ==================== */
+function buildMonthDaySelects() {
+  const monthOpts = ['<option value="">—</option>', ...Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}月</option>`)].join("");
+  const dayOpts = ['<option value="">—</option>', ...Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}">${i + 1}日</option>`)].join("");
+  for (const id of ["f_m1", "f_m2"]) $("#" + id).innerHTML = monthOpts;
+  for (const id of ["f_d1", "f_d2"]) $("#" + id).innerHTML = dayOpts;
+}
+
+function setRegType(type) {
+  regType = type;
+  $$("#typeSeg button").forEach(b => b.classList.toggle("active", b.dataset.type === type));
+  $("#stockFields").classList.toggle("hidden", type !== "株式");
+  $("#bondFields").classList.toggle("hidden", type !== "債券");
+  $("#lbl_p2_opt").textContent = type === "株式" ? "・株式は任意" : "・債券は必須（年2回）";
+}
+
+function resetAssetForm() {
+  editingAssetId = null;
+  $("#regTitle").textContent = "資産を登録する";
+  $("#cancelEditBtn").classList.add("hidden");
+  for (const id of ["f_name", "f_shares", "f_dps", "f_invest", "f_face", "f_coupon", "f_purchase", "f_maturity", "f_memo"]) $("#" + id).value = "";
+  for (const id of ["f_m1", "f_d1", "f_m2", "f_d2"]) $("#" + id).value = "";
+  $("#f_currency").value = "JPY";
+  setRegType("株式");
+}
+
+function editAsset(id) {
+  const a = state.assets.find(x => x.id === id);
+  if (!a) return;
+  editingAssetId = id;
+  go("register");
+  $("#regTitle").textContent = "資産を編集する";
+  $("#cancelEditBtn").classList.remove("hidden");
+  setRegType(a.type);
+  $("#f_name").value = a.name;
+  $("#f_currency").value = a.currency;
+  $("#f_memo").value = a.memo || "";
+  $("#f_m1").value = a.m1 || ""; $("#f_d1").value = a.d1 || "";
+  $("#f_m2").value = a.m2 || ""; $("#f_d2").value = a.d2 || "";
+  if (a.type === "株式") {
+    $("#f_shares").value = a.shares ?? ""; $("#f_dps").value = a.dps ?? ""; $("#f_invest").value = a.investYen ?? "";
+  } else {
+    $("#f_face").value = a.face ?? ""; $("#f_coupon").value = a.couponPct ?? "";
+    $("#f_purchase").value = a.purchaseDate || ""; $("#f_maturity").value = a.maturityDate || "";
+  }
+}
+
+function saveAsset() {
+  const name = $("#f_name").value.trim();
+  if (!name) { toast("銘柄名を入力してください"); return; }
+  const m1 = Number($("#f_m1").value), d1 = Number($("#f_d1").value);
+  const m2 = $("#f_m2").value ? Number($("#f_m2").value) : null;
+  const d2 = $("#f_d2").value ? Number($("#f_d2").value) : null;
+  if (!m1 || !d1) { toast("1回目の入金月日を選んでください"); return; }
+  if ((m2 && !d2) || (!m2 && d2)) { toast("2回目の入金は月と日をセットで選んでください"); return; }
+
+  const base = {
+    id: editingAssetId || uid(), name, type: regType,
+    currency: $("#f_currency").value, memo: $("#f_memo").value.trim(),
+    m1, d1, m2, d2,
+    createdAt: new Date().toISOString(),
+  };
+
+  if (regType === "株式") {
+    const shares = Number($("#f_shares").value), dps = Number($("#f_dps").value);
+    if (!(shares > 0)) { toast("株数を入力してください"); return; }
+    if (!(dps >= 0)) { toast("1株あたり年間配当を入力してください"); return; }
+    Object.assign(base, { shares, dps, investYen: $("#f_invest").value ? Number($("#f_invest").value) : null });
+  } else {
+    const face = Number($("#f_face").value), coupon = Number($("#f_coupon").value);
+    const purchase = $("#f_purchase").value, maturity = $("#f_maturity").value;
+    if (!(face > 0)) { toast("額面を入力してください"); return; }
+    if (!(coupon >= 0)) { toast("クーポン年率を入力してください"); return; }
+    if (!purchase || !maturity) { toast("購入日と満期日を入力してください"); return; }
+    if (maturity < purchase) { toast("満期日は購入日より後にしてください"); return; }
+    if (!m2 || !d2) { toast("債券は2回目の入金月日も必要です（利払い年2回）"); return; }
+    Object.assign(base, { face, couponPct: coupon, purchaseDate: purchase, maturityDate: maturity });
+  }
+
+  if (editingAssetId) {
+    const idx = state.assets.findIndex(a => a.id === editingAssetId);
+    const prev = state.assets[idx];
+    base.createdAt = prev.createdAt;
+    state.assets[idx] = base;
+    toast("更新しました");
+  } else {
+    state.assets.push(base);
+    toast("登録しました");
+  }
+  save();
+  editingAssetId = null;
+  resetAssetForm();
+  go("assets");
+}
+
+/* ==================== sample data ==================== */
+function loadSample() {
+  const t = today();
+  const y = t.getFullYear();
+  state.assets.push(
+    { id: uid(), name: "安定配当ホールディングス", type: "株式", currency: "JPY", memo: "サンプル", m1: 6, d1: 25, m2: 12, d2: 10, shares: 300, dps: 90, investYen: 750000, createdAt: new Date().toISOString() },
+    { id: uid(), name: "グローバル高配当ETF", type: "株式", currency: "USD", memo: "サンプル", m1: 3, d1: 20, m2: 9, d2: 20, shares: 50, dps: 3.6, investYen: 800000, createdAt: new Date().toISOString() },
+    { id: uid(), name: "第10回 利付国債", type: "債券", currency: "JPY", memo: "サンプル", m1: 3, d1: 15, m2: 9, d2: 15, face: 1000000, couponPct: 1.1, purchaseDate: `${y - 1}-05-20`, maturityDate: `${y + 4}-09-15`, createdAt: new Date().toISOString() },
+  );
+  save();
+  toast("サンプルデータを入れました");
+  renderHome();
+}
+
+/* ==================== settings ==================== */
+function openSettings() {
+  $("#s_fx").value = state.settings.usdJpy;
+  $("#settingsModal").showModal();
+}
+function closeSettings() {
+  const v = Number($("#s_fx").value);
+  if (v > 0) state.settings.usdJpy = v;
+  save();
+  $("#settingsModal").close();
+  renderHome();
+  if (currentPage === "assets") renderAssets();
+}
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `tamenai-${toISO(today())}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function importData(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const s = JSON.parse(reader.result);
+      if (!s || !Array.isArray(s.assets) || !Array.isArray(s.logs)) throw new Error("bad format");
+      state = { assets: s.assets, logs: s.logs, settings: Object.assign({ usdJpy: 150 }, s.settings || {}) };
+      save();
+      toast("読み込みました");
+      $("#settingsModal").close();
+      go("home");
+    } catch (e) { toast("ファイルの形式が正しくありません"); }
+  };
+  reader.readAsText(file);
+}
+function resetAll() {
+  if (!confirm("本当にすべてのデータを消しますか？この操作は取り消せません。")) return;
+  state = { assets: [], logs: [], settings: { usdJpy: 150 } };
+  save();
+  $("#settingsModal").close();
+  toast("初期化しました");
+  go("home");
+}
+
+/* ==================== init ==================== */
+buildNav();
+buildMonthDaySelects();
+$$("#typeSeg button").forEach(b => b.addEventListener("click", () => setRegType(b.dataset.type)));
+$("#saveAssetBtn").addEventListener("click", saveAsset);
+$("#cancelEditBtn").addEventListener("click", () => { resetAssetForm(); go("assets"); });
+$("#gearBtn").addEventListener("click", openSettings);
+$("#closeSettings").addEventListener("click", closeSettings);
+$("#exportBtn").addEventListener("click", exportData);
+$("#importBtn").addEventListener("click", () => $("#importFile").click());
+$("#importFile").addEventListener("change", e => { if (e.target.files[0]) importData(e.target.files[0]); e.target.value = ""; });
+$("#resetBtn").addEventListener("click", resetAll);
+$("#summaryYear").addEventListener("change", renderSummary);
+go("home");
+</script>
+</body>
+</html>
