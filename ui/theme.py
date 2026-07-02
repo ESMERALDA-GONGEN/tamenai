@@ -197,9 +197,107 @@ div[data-baseweb="notification"] {
   border-radius: var(--tn-radius-md) !important;
 }
 
-/* カレンダー日セルのキャプション */
+/* 列内キャプション */
 div[data-testid="column"] .stCaption {
   font-size: 0.68rem !important;
+}
+
+/* 決定済み予定の横長バナー */
+.tn-decided-banner {
+  min-height: 112px;
+  border-radius: var(--tn-radius-lg);
+  background-size: cover;
+  background-position: center;
+  box-shadow: var(--tn-shadow);
+  border: 1px solid var(--tn-line);
+  padding: 1rem 1.1rem;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  margin: 0.35rem 0 0.5rem 0;
+  overflow: hidden;
+}
+.tn-decided-date {
+  font-size: 0.78rem;
+  opacity: 0.88;
+  margin-bottom: 0.15rem;
+}
+.tn-decided-title {
+  font-size: 1.08rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.tn-decided-meta {
+  font-size: 0.82rem;
+  opacity: 0.92;
+  margin-top: 0.2rem;
+}
+
+/* ----- iPhone / 狭い画面（Streamlit は幅 ~640px 未満で列を自動縦積み） ----- */
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (max-width: 768px) {
+  .block-container {
+    padding-left: max(0.85rem, env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(0.85rem, env(safe-area-inset-right, 0px)) !important;
+    padding-bottom: max(3.5rem, env(safe-area-inset-bottom, 0px)) !important;
+    max-width: 100% !important;
+  }
+  section[data-testid="stSidebar"] .block-container {
+    padding-left: max(0.65rem, env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(0.65rem, env(safe-area-inset-right, 0px)) !important;
+  }
+  section[data-testid="stAppViewContainer"] > .main {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* 16px 以上でフォーカス時の自動ズームを防ぐ（iOS Safari） */
+  div[data-testid="stTextInput"] input,
+  div[data-testid="stNumberInput"] input,
+  div[data-testid="stTextArea"] textarea,
+  div[data-testid="stSelectbox"] div[role="combobox"],
+  div[data-testid="stDateInput"] input {
+    font-size: 1rem !important;
+    line-height: 1.35 !important;
+    min-height: 44px !important;
+  }
+
+  .stButton > button {
+    min-height: 44px !important;
+    padding: 0.5rem 1rem !important;
+    font-size: 0.9rem !important;
+  }
+  .stDownloadButton > button {
+    min-height: 44px !important;
+    padding: 0.5rem 1rem !important;
+  }
+  div[data-testid="stSidebar"] .stRadio label {
+    padding: 0.55rem 0 !important;
+    min-height: 44px !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+
+  .tn-display {
+    font-size: clamp(1.45rem, 7vw, 2rem);
+  }
+  .tn-lead {
+    max-width: 100%;
+  }
+
+  .tn-decided-banner {
+    min-height: 96px;
+    padding: 0.85rem 0.95rem;
+  }
+
+  /* 表が横に溢れる場合 */
+  [data-testid="stDataFrame"] {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
 }
 </style>
 """

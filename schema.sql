@@ -5,6 +5,7 @@ create table if not exists public.assets (
   user_id text not null,
   name text not null,
   asset_type text not null check (asset_type in ('株式','債券','投信','その他')),
+  currency text not null default 'JPY' check (currency in ('JPY', 'USD')),
   memo text default '',
   stock_shares numeric(18,6),
   stock_dividend_per_share_annual numeric(18,4),
@@ -26,6 +27,9 @@ create table if not exists public.income_events (
   asset_id uuid not null references public.assets(id) on delete cascade,
   scheduled_date date not null,
   planned_amount numeric(12,2) not null check (planned_amount >= 0),
+  currency text not null default 'JPY' check (currency in ('JPY', 'USD')),
+  planned_amount_local numeric(18,4),
+  fx_rate_jpy numeric(18,6),
   memo text default '',
   created_at timestamptz not null default now()
 );
@@ -66,12 +70,22 @@ create table if not exists public.usage_plans (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.fx_rates (
+  id uuid primary key default gen_random_uuid(),
+  base_currency text not null,
+  quote_currency text not null,
+  rate numeric(18, 6) not null check (rate > 0),
+  as_of date,
+  fetched_at timestamptz not null default now()
+);
+
 create index if not exists idx_assets_user_id on public.assets(user_id);
 create index if not exists idx_events_user_date on public.income_events(user_id, scheduled_date);
 create index if not exists idx_logs_user_logged_at on public.spending_logs(user_id, logged_at);
 create index if not exists idx_spending_logs_user_payment_date on public.spending_logs(user_id, payment_date desc);
 create index if not exists idx_usage_plans_user on public.usage_plans(user_id);
 create index if not exists idx_usage_plans_event on public.usage_plans(income_event_id);
+create index if not exists idx_fx_rates_pair_fetched on public.fx_rates(base_currency, quote_currency, fetched_at desc);
 
 insert into public.suggestion_master (category, price_min, price_max, title, description, icon_key)
 values

@@ -93,11 +93,12 @@ git push -u origin main
 ```toml
 SUPABASE_URL = "https://xxxxxxxx.supabase.co"
 SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-DEFAULT_USER_ID = "任意の固定ユーザーID（auth が参照）"
+APP_BASE_URL = "https://your-app.streamlit.app"
 ```
 
 - `SUPABASE_URL` / `SUPABASE_KEY`: Supabase ダッシュボードの **Project Settings → API** から取得。
-- `DEFAULT_USER_ID`: 現状の `auth.py` が `os.getenv("DEFAULT_USER_ID", "demo-user-001")` で使う値。DB の `user_id` と一致させる。
+- `APP_BASE_URL`: デプロイ後の公開URL。ユーザーに表示する bottle link（`?bottle=UUID`）のベースとして使う。
+- `DEFAULT_USER_ID`: 任意。設定した場合のみ固定ユーザーで動く（本番では通常未設定のまま）。
 
 保存後、**アプリを再起動**（または Redeploy）すると反映されます。
 
@@ -128,4 +129,4 @@ DEFAULT_USER_ID = "任意の固定ユーザーID（auth が参照）"
 - [ ] `.env` をコミットしていない
 - [ ] `requirements.txt` が最新
 - [ ] `app.py` がエントリとして指定できる
-- [ ] Secrets に `SUPABASE_URL` / `SUPABASE_KEY`（と必要なら `DEFAULT_USER_ID`）を設定済み
+- [ ] Secrets に `SUPABASE_URL` / `SUPABASE_KEY` / `APP_BASE_URL` を設定済み
