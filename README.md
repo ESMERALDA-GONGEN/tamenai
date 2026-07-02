@@ -6,7 +6,7 @@
 
 **サーバー不要・インストール不要**の HTML 版があります。`main` ブランチへの push で GitHub Pages に自動公開されます。
 
-- **公開URL**: https://esmeralda-gongen.github.io/tamenai/
+- **公開URL**: https://dai-robot.github.io/tamenai/
 - **ソース**: [`web/index.html`](web/index.html)（単一ファイル）
 - **データ**: 端末のブラウザに保存（localStorage）。設定から JSON の書き出し／読み込みが可能
 - **ローカル確認**: `web` フォルダで `python -m http.server 8502` → http://localhost:8502
